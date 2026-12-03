@@ -1,0 +1,40 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: install pnpm
+        run: npm i -g pnpm@9
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - name: install ui deps
+        working-directory: ui
+        run: pnpm install --ignore-workspace
+
+      - name: build ui
+        working-directory: ui
+        run: pnpm build
+
+      - name: build exe (bundled frontend)
+        run: cargo build --release -p remote-buddy-desktop --features custom-protocol
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remote-buddy-mod-x64
+          path: target/release/*.exe
+          if-no-files-found: error

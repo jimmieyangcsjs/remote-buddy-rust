@@ -845,7 +845,7 @@ fn mark_incomplete_report(shared: &Shared) {
 }
 
 fn bind_from_hid_notification(shared: &Shared, connection: u16, att: &[u8]) -> Option<Binding> {
-    if att.len() < 3 || u16::from_le_bytes([att[1], att[2]]) != 0x0029 {
+    if att.len() < 3 || !matches!(u16::from_le_bytes([att[1], att[2]]), 0x0029 | 0x002B | 0x0046) {
         return None;
     }
     let value = notification_value(att)?;
